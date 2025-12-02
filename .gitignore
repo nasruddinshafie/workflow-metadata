@@ -1,0 +1,78 @@
+# Workflow Schemes Git Repository - .gitignore
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Backup files
+*.backup
+*.old
+
+# Logs
+*.log
+logs/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build outputs (if any)
+bin/
+obj/
+dist/
+build/
+
+# Node modules (if using any tooling)
+node_modules/
+npm-debug.log*
+
+# Test outputs
+test-results/
+coverage/
+
+# Sensitive data
+secrets/
+*.key
+*.pem
+*.pfx
+
+# Large files (optional - uncomment if needed)
+# *.pdf
+# *.zip
+# *.rar
+
+# Local configuration
+config.local.*
+settings.local.*
+
+# Database files (if any local testing)
+*.db
+*.sqlite
+
+# IDE specific
+*.code-workspace
+
+# Documentation builds
+docs/_build/
+docs/.doctrees/
+
+# Temporary workflow exports
+temp_exports/
+downloads/

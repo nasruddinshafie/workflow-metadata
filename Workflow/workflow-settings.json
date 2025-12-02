@@ -1,0 +1,12 @@
+{
+  "LeaveApproval": {
+    "CanBeInlined": false,
+    "InlinedSchemes": [],
+    "Tags": [],
+    "DeleteFinalized": false,
+    "DontFillIndox": false,
+    "DontPreExecute": false,
+    "AutoStart": false,
+    "DefaultForm": null
+  }
+}

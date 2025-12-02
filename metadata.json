@@ -1,0 +1,93 @@
+{
+  "CorsSettings": {
+    "AllowedOrigins": [
+      "*"
+    ]
+  },
+  "LoggerSettings": {
+    "GlobalParameterName": "LoggerSettings",
+    "ConsoleTarget": {
+      "IsEnabled": true,
+      "Events": {
+        "Debug": false,
+        "Information": true,
+        "Error": true
+      }
+    },
+    "DebugTarget": {
+      "IsEnabled": false,
+      "Events": {
+        "Debug": false,
+        "Information": false,
+        "Error": false
+      }
+    },
+    "EventLogTarget": {
+      "IsEnabled": false,
+      "Events": {
+        "Debug": false,
+        "Information": false,
+        "Error": false
+      }
+    },
+    "FileTarget": {
+      "Properties": {
+        "FileName": "log.txt",
+        "RollingInterval": 0
+      },
+      "IsEnabled": true,
+      "Events": {
+        "Debug": false,
+        "Information": true,
+        "Error": true
+      }
+    },
+    "DatabaseTarget": {
+      "Properties": {
+        "BatchSizeLimit": 100,
+        "Period": 2000
+      },
+      "IsEnabled": false,
+      "Events": {
+        "Debug": false,
+        "Information": false,
+        "Error": false
+      }
+    }
+  },
+  "Security": {
+    "AccessToken": null,
+    "OidcToken": false
+  },
+  "LDAPConf": {
+    "Enabled": false,
+    "Host": null,
+    "Port": null,
+    "Dn": null,
+    "Pwd": "",
+    "PwdEncrypted": null,
+    "DistinguishedName": null,
+    "Ssl": false,
+    "Filter": "(objectClass=inetOrgPerson)",
+    "Anonymous": false,
+    "AttributeMapping": {
+      "CommonName": "cn",
+      "Mail": "mail",
+      "Uid": "uid",
+      "MemberOf": "memberof",
+      "DomainComponent": "dc",
+      "DomainLogin": "uid",
+      "UseDomainPrefixInLogin": true
+    }
+  },
+  "OpenIddictServerSettings": {
+    "CertificateFile": "../../../localhost.pfx",
+    "CertificatePassword": "password",
+    "RedirectHosts": [
+      "https://localhost:8077",
+      "https://localhost:8091"
+    ],
+    "RedirectUrls": null,
+    "AdminHeaders": null
+  }
+}

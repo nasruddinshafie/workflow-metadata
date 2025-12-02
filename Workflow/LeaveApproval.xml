@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Process Name="LeaveApproval" CanBeInlined="false" Tags="" LogEnabled="false">
+  <Designer />
+  <Commands>
+    <Command Name="Approve" />
+    <Command Name="Submit" />
+    <Command Name="Reject" />
+  </Commands>
+  <Activities>
+    <Activity Name="Activity" State="Activity" IsInitial="true" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Designer X="390" Y="220" Hidden="false" />
+    </Activity>
+    <Activity Name="FinalActivity" State="FinalActivity" IsInitial="false" IsFinal="true" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Designer X="1020" Y="220" Hidden="false" />
+    </Activity>
+    <Activity Name="Manager Review" State="Manager Review" IsInitial="false" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Designer X="690" Y="220" Hidden="false" />
+    </Activity>
+  </Activities>
+  <Transitions>
+    <Transition Name="Activity_Activity_1_1" To="Manager Review" From="Activity" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Triggers>
+        <Trigger Type="Command" NameRef="Submit" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer Hidden="false" />
+    </Transition>
+    <Transition Name="Activity_1_FinalActivity_1" To="FinalActivity" From="Manager Review" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Triggers>
+        <Trigger Type="Command" NameRef="Approve" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer Hidden="false" />
+    </Transition>
+    <Transition Name="Manager Review_Activity_1" To="Activity" From="Manager Review" Classifier="Reverse" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Triggers>
+        <Trigger Type="Command" NameRef="Reject" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer X="611" Y="183" Hidden="false" />
+    </Transition>
+  </Transitions>
+</Process>
