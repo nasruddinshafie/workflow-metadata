@@ -15,7 +15,7 @@
       }
     },
     "DebugTarget": {
-      "IsEnabled": false,
+      "IsEnabled": true,
       "Events": {
         "Debug": false,
         "Information": false,
@@ -32,8 +32,10 @@
     },
     "FileTarget": {
       "Properties": {
-        "FileName": "log.txt",
-        "RollingInterval": 0
+        "FileName": "logs/workflowserver.log   ",
+        "MaxFileSize": 10485760,
+        "RollingInterval": 3,
+        "RetainedFileCountLimit": 7
       },
       "IsEnabled": true,
       "Events": {
@@ -47,17 +49,124 @@
         "BatchSizeLimit": 100,
         "Period": 2000
       },
-      "IsEnabled": false,
+      "IsEnabled": true,
       "Events": {
         "Debug": false,
-        "Information": false,
-        "Error": false
+        "Information": true,
+        "Error": true
       }
     }
   },
   "Security": {
     "AccessToken": null,
     "OidcToken": false
+  },
+  "Settings": {
+    "checkrule": {
+      "Name": "checkrule",
+      "Value": {
+        "default server": {
+          "Url": "check-rule"
+        }
+      }
+    },
+    "executeaction": {
+      "Name": "executeaction",
+      "Value": {
+        "default server": {
+          "Url": "execute-action"
+        }
+      }
+    },
+    "executecondition": {
+      "Name": "executecondition",
+      "Value": {
+        "default server": {
+          "Url": "execute-condition"
+        }
+      }
+    },
+    "generate": {
+      "Name": "generate",
+      "Value": {}
+    },
+    "getactions": {
+      "Name": "getactions",
+      "Value": {
+        "default server": {
+          "Url": "get-actions"
+        }
+      }
+    },
+    "getconditions": {
+      "Name": "getconditions",
+      "Value": {
+        "default server": {
+          "Url": "get-conditions"
+        }
+      }
+    },
+    "getidentities": {
+      "Name": "getidentities",
+      "Value": {
+        "default server": {
+          "Url": "get-identities"
+        }
+      }
+    },
+    "getparameter": {
+      "Name": "getparameter",
+      "Value": {}
+    },
+    "getparameternames": {
+      "Name": "getparameternames",
+      "Value": {}
+    },
+    "getrules": {
+      "Name": "getrules",
+      "Value": {
+        "default server": {
+          "Url": "get-rules"
+        }
+      }
+    },
+    "processactivitychanged": {
+      "Name": "processactivitychanged",
+      "Value": {
+        "default server": {
+          "Url": "activity-changed"
+        }
+      }
+    },
+    "processlog": {
+      "Name": "processlog",
+      "Value": {
+        "default server": {
+          "Url": "process-log"
+        }
+      }
+    },
+    "processstatuschanged": {
+      "Name": "processstatuschanged",
+      "Value": {
+        "default server": {
+          "Url": "status-changed"
+        }
+      }
+    },
+    "servers": {
+      "Name": "servers",
+      "Value": {
+        "default server": {
+          "Url": "https://localhost:7071/api/Callback/",
+          "Token": "default server"
+        }
+      }
+    },
+    "setparameter": {
+      "Name": "setparameter",
+      "Value": {}
+    }
   },
   "LDAPConf": {
     "Enabled": false,

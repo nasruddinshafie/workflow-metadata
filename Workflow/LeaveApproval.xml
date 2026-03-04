@@ -1,33 +1,110 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Process Name="LeaveApproval" CanBeInlined="false" Tags="" LogEnabled="false">
   <Designer />
+  <Actors>
+    <Actor Name="Author" Rule="CheckRoleCallBack" Value="@EmployeeId" />
+    <Actor Name="Manager" Rule="CheckRoleCallBack" Value="@ManagerIdentity" />
+    <Actor Name="HR" Rule="CheckRoleCallBack" Value="@HRApproverIdentities" />
+  </Actors>
+  <Parameters>
+    <Parameter Name="EmployeeId" Type="String" Purpose="Persistence" />
+    <Parameter Name="EmployeeName" Type="String" Purpose="Persistence" />
+    <Parameter Name="ManagerIdentity" Type="String" Purpose="Persistence" />
+    <Parameter Name="TotalDays" Type="Decimal" Purpose="Persistence" />
+    <Parameter Name="LeaveRequestId" Type="String" Purpose="Persistence" />
+    <Parameter Name="HRApproverIdentities" Type="String" Purpose="Persistence" />
+    <Parameter Name="LeaveTypeCode" Type="String" Purpose="Persistence" />
+  </Parameters>
   <Commands>
     <Command Name="Approve" />
     <Command Name="Submit" />
     <Command Name="Reject" />
+    <Command Name="StartSigning" />
+    <Command Name="Cancel" />
   </Commands>
   <Activities>
-    <Activity Name="Activity" State="Activity" IsInitial="true" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
-      <Designer X="390" Y="220" Hidden="false" />
+    <Activity Name="LeaveRequestCreated" State="LeaveRequestCreated" IsInitial="true" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Designer X="-250" Y="180" Hidden="false" />
     </Activity>
-    <Activity Name="FinalActivity" State="FinalActivity" IsInitial="false" IsFinal="true" IsForSetState="true" IsAutoSchemeUpdate="true">
-      <Designer X="1020" Y="220" Hidden="false" />
+    <Activity Name="Approved" State="Approved" IsInitial="false" IsFinal="true" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Implementation>
+        <ActionRef Order="1" NameRef="LogPara">
+          <ActionParameter><![CDATA[@Test = "asdasdas"]]></ActionParameter>
+        </ActionRef>
+      </Implementation>
+      <Designer X="570" Y="530" Color="#4CAF50" Hidden="false" />
     </Activity>
-    <Activity Name="Manager Review" State="Manager Review" IsInitial="false" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
-      <Designer X="690" Y="220" Hidden="false" />
+    <Activity Name="ManagerSigning" State="ManagerSigning" IsInitial="false" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Implementation>
+        <ActionRef Order="1" NameRef="Submit">
+          <ActionParameter><![CDATA[@TotalDays]]></ActionParameter>
+        </ActionRef>
+      </Implementation>
+      <Designer X="580" Y="100" Hidden="false" />
+    </Activity>
+    <Activity Name="HRSigning" State="HRSigning" IsInitial="false" IsFinal="false" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Implementation>
+        <ActionRef Order="1" NameRef="Submit">
+          <ActionParameter><![CDATA[@TotalDays]]></ActionParameter>
+        </ActionRef>
+      </Implementation>
+      <Designer X="590" Y="350" Hidden="false" />
+    </Activity>
+    <Activity Name="Rejected" State="Rejected" IsInitial="false" IsFinal="true" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Implementation>
+        <ActionRef Order="1" NameRef="Reject">
+          <ActionParameter><![CDATA[@LeaveRequestId]]></ActionParameter>
+        </ActionRef>
+      </Implementation>
+      <Designer X="930" Y="230" Color="#F44336" Hidden="false" />
+    </Activity>
+    <Activity Name="Cancel" State="Cancel" IsInitial="false" IsFinal="true" IsForSetState="true" IsAutoSchemeUpdate="true">
+      <Implementation>
+        <ActionRef Order="1" NameRef="Cancel">
+          <ActionParameter><![CDATA[{
+"LeaveRequestId": @LeaveRequestId,
+ "EmployeeId": @EmployeeId
+    
+}
+
+]]></ActionParameter>
+        </ActionRef>
+      </Implementation>
+      <Designer X="30" Y="600" Color="#9E9E9E" Hidden="false" />
     </Activity>
   </Activities>
   <Transitions>
-    <Transition Name="Activity_Activity_1_1" To="Manager Review" From="Activity" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+    <Transition Name="Activity_Activity_1_1" To="ManagerSigning" From="LeaveRequestCreated" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Author" />
+      </Restrictions>
       <Triggers>
-        <Trigger Type="Command" NameRef="Submit" />
+        <Trigger Type="Command" NameRef="StartSigning" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Action" NameRef="IsLeaveNeedManagerApproval" ConditionInversion="false">
+          <ActionParameter><![CDATA[@TotalDays
+@EmployeeId]]></ActionParameter>
+        </Condition>
+      </Conditions>
+      <Designer Hidden="false" />
+    </Transition>
+    <Transition Name="Manager Review_Activity_1" To="Rejected" From="ManagerSigning" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Manager" />
+      </Restrictions>
+      <Triggers>
+        <Trigger Type="Command" NameRef="Reject" />
       </Triggers>
       <Conditions>
         <Condition Type="Always" />
       </Conditions>
       <Designer Hidden="false" />
     </Transition>
-    <Transition Name="Activity_1_FinalActivity_1" To="FinalActivity" From="Manager Review" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+    <Transition Name="Manager Review_Activity_2" To="HRSigning" From="ManagerSigning" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Manager" />
+      </Restrictions>
       <Triggers>
         <Trigger Type="Command" NameRef="Approve" />
       </Triggers>
@@ -36,14 +113,94 @@
       </Conditions>
       <Designer Hidden="false" />
     </Transition>
-    <Transition Name="Manager Review_Activity_1" To="Activity" From="Manager Review" Classifier="Reverse" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+    <Transition Name="LeaveRequestCreated_HRSigning_1" To="HRSigning" From="LeaveRequestCreated" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Author" />
+      </Restrictions>
+      <Triggers>
+        <Trigger Type="Command" NameRef="StartSigning" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Otherwise" />
+      </Conditions>
+      <Designer Hidden="false" />
+    </Transition>
+    <Transition Name="HRSigning_RequestApproved_1" To="Approved" From="HRSigning" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="HR" />
+      </Restrictions>
+      <Triggers>
+        <Trigger Type="Command" NameRef="Approve" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer Hidden="false" />
+    </Transition>
+    <Transition Name="HRSigning_LeaveRequestCreated_1" To="Rejected" From="HRSigning" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="HR" />
+      </Restrictions>
       <Triggers>
         <Trigger Type="Command" NameRef="Reject" />
       </Triggers>
       <Conditions>
         <Condition Type="Always" />
       </Conditions>
-      <Designer X="611" Y="183" Hidden="false" />
+      <Designer Hidden="false" />
+    </Transition>
+    <Transition Name="LeaveRequestCreated_Cancel_1" To="Cancel" From="LeaveRequestCreated" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Author" />
+      </Restrictions>
+      <Triggers>
+        <Trigger Type="Command" NameRef="Cancel" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer X="-183.4154815673828" Y="426" Hidden="false" />
+    </Transition>
+    <Transition Name="ManagerSigning_Cancel_1" To="Cancel" From="ManagerSigning" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Author" />
+      </Restrictions>
+      <Triggers>
+        <Trigger Type="Command" NameRef="Cancel" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer X="44" Y="113" Hidden="false" />
+    </Transition>
+    <Transition Name="HRSigning_Cancel_1" To="Cancel" From="HRSigning" Classifier="Direct" AllowConcatenationType="And" RestrictConcatenationType="And" ConditionsConcatenationType="And" DisableParentStateControl="false">
+      <Restrictions>
+        <Restriction Type="Allow" NameRef="Author" />
+      </Restrictions>
+      <Triggers>
+        <Trigger Type="Command" NameRef="Cancel" />
+      </Triggers>
+      <Conditions>
+        <Condition Type="Always" />
+      </Conditions>
+      <Designer Hidden="false" />
     </Transition>
   </Transitions>
+  <CodeActions>
+    <CodeAction Name="LogPara" Type="Action" IsGlobal="False" IsAsync="False">
+      <ActionCode><![CDATA[// TODO Insert your code here
+
+runtime.Logger.Info(parameter);]]></ActionCode>
+    </CodeAction>
+  </CodeActions>
+  <CodeActionsCommonUsings><![CDATA[System;OptimaJet.WorkflowServer.Api;Microsoft.CSharp;OptimaJet.WorkflowServer.Data.Repositories;System.Threading.Tasks;OptimaJet.WorkflowServer.Model.SchemeModel;OptimaJet.WorkflowServer.Services.Oracle;OptimaJet.WorkflowServer;OptimaJet.WorkflowServer.Identity.IdentityDataProvider;OptimaJet.WorkflowServer.Model.MySQL;OptimaJet.WorkflowServer.Persistence;System.Collections.Generic;OptimaJet.WorkflowServer.Data.Repositories.SchemesRepository;OptimaJet.WorkflowServer.OpenIddict;System.Net.Security;OptimaJet.WorkflowServer.Hubs;OptimaJet.WorkflowServer.Api.Config;OptimaJet.WorkflowServer.Services;System.Net.Http.HPack;OptimaJet.WorkflowServer.License;System.Net.Http.QPack;OptimaJet.WorkflowServer.Data.Repositories.SchemesRepository.SqlProviders;OptimaJet.WorkflowServer.Model;OptimaJet.WorkflowServer.Integration.Base.Interfaces;OptimaJet.WorkflowServer.Integration.Base.Classes;System.Dynamic;OptimaJet.WorkflowServer.Services.PostgreSql;OptimaJet.WorkflowServer.Model.Entity;OptimaJet.WorkflowServer.Model.MSSQL;System.Net;OptimaJet.WorkflowServer.Forms;FxResources.System.Net.Http;OptimaJet.WorkflowServer.Services.MsSql;OptimaJet.Workflow.Core.Model;OptimaJet.WorkflowServer.Identity.Native;OptimaJet.WorkflowServer.Services.Cors;OptimaJet.WorkflowServer.Identity.Sync;System.Net.Http.Metrics;System.Text;OptimaJet.WorkflowServer.BackgoundTasks;OptimaJet.WorkflowServer.Model.MongoDB;OptimaJet.WorkflowServer.Initializing;OptimaJet.WorkflowServer.Logging;OptimaJet.WorkflowServer.OpenIddict.IdentityDataProvider;OptimaJet.WorkflowServer.Utils;System.Linq;OptimaJet.WorkflowServer.Callback;OptimaJet.Workflow;OptimaJet.WorkflowServer.Forms.Model;OptimaJet.WorkflowServer.RuleProviders;OptimaJet.WorkflowServer.Model.PostgreSQL;System.Net.Http;OptimaJet.Logging;OptimaJet.WorkflowServer.OpenIddict.Sync;OptimaJet.WorkflowServer.Services.MySql;Microsoft.CSharp.RuntimeBinder;OptimaJet.WorkflowServer.Model.Users;System.Collections;OptimaJet.WorkflowServer.Model.Oracle;System.IO;OptimaJet.Logging.Database;OptimaJet.WorkflowServer.Data;OptimaJet.Workflow.Core.Runtime;System.Net.Http.Headers;OptimaJet.WorkflowServer.Data.QueryBuilder;OptimaJet.WorkflowServer.Faults;OptimaJet.WorkflowServer.OpenIddict.Native;System.Threading;OptimaJet.WorkflowServer.Data.QueryBuilder.Glossaries;OptimaJet.WorkflowServer.Plugins;OptimaJet.WorkflowServer.Services.MongoDB;]]></CodeActionsCommonUsings>
+  <Localization>
+    <Localize Type="State" IsDefault="True" Culture="en-US" ObjectName="LeaveRequestCreated" Value="Leave request created" />
+    <Localize Type="Command" IsDefault="True" Culture="en-US" ObjectName="StartSigning" Value="Start signing" />
+    <Localize Type="State" IsDefault="True" Culture="en-US" ObjectName="ManagerSigning" Value="Manager Signing" />
+    <Localize Type="State" IsDefault="True" Culture="en-US" ObjectName="HRSigning" Value="HR Signing" />
+    <Localize Type="State" IsDefault="True" Culture="en-US" ObjectName="Approved" Value="Request Approved" />
+    <Localize Type="State" IsDefault="True" Culture="en-Us" ObjectName="Rejected" Value="Request Rejected" />
+    <Localize Type="State" IsDefault="True" Culture="en-Us" ObjectName="Cancel" Value="Request Cancel" />
+  </Localization>
 </Process>
